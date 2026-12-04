@@ -1,0 +1,22 @@
+# Notifies piyushvg/frappe-deploy to rebuild the prod image with this commit. See frappe-deploy README.
+name: Notify frappe-deploy
+
+on:
+  push:
+    branches: [version-16]
+    tags: ["v*"]
+
+env:
+  APP_NAME: sandvirp_debug
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.DEPLOY_DISPATCH_TOKEN }}
+        run: |
+          gh api repos/piyushvg/frappe-deploy/dispatches \
+            -f event_type=app-updated \
+            -f "client_payload[app]=$APP_NAME" \
+            -f "client_payload[ref]=${{ github.sha }}"
